@@ -1,6 +1,6 @@
 <div class="container">
   <div class="table-card">
-    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="table-header donors-header" style="display: flex; justify-content: space-between; align-items: center;">
       <div style="flex: 1; display: flex; justify-content: flex-start;">
         <input type="text" placeholder="Search Donors..." (keyup)="applyFilter($event)" style="min-width: 200px; padding: 8px 12px; border-radius: 6px; border: 1px solid #ddd; outline: none;">
       </div>
@@ -21,7 +21,40 @@
       <p>Loading donors...</p>
     </div>
 
-    <div class="table-responsive" *ngIf="!isLoading">
+    <!-- Phones: card list (same filtered, paged rows as the table) -->
+    <div class="donor-cards" *ngIf="!isLoading">
+      <div class="donor-card" *ngFor="let d of dataSource.connect() | async">
+        <div class="dc-top">
+          <div class="dc-name">{{ d.donorName }}</div>
+          <span class="badge" [ngClass]="d.isActive ? 'bank' : 'cash'">{{ d.isActive ? 'Active' : 'Inactive' }}</span>
+        </div>
+
+        <div class="dc-line" *ngIf="d.mobileNumber">
+          <mat-icon>call</mat-icon>
+          <a [href]="'tel:' + d.mobileNumber">{{ d.mobileNumber }}</a>
+        </div>
+        <div class="dc-line" *ngIf="d.dPlace || d.dCity || d.dState">
+          <mat-icon>place</mat-icon>
+          <span>{{ placeText(d) }}</span>
+        </div>
+
+        <div class="dc-bottom">
+          <span class="badge bank" *ngIf="d.isUdyavarParish">Parish Member</span>
+          <div class="dc-actions">
+            <button [disabled]="!canEdit" class="btn-edit" aria-label="Edit" (click)="openEditDialog(d)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button [disabled]="!canDelete" class="btn-delete" aria-label="Delete" (click)="deleteDonor(d.donorId)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dc-empty" *ngIf="!dataSource.filteredData.length">No donors found.</div>
+    </div>
+
+    <div class="table-responsive donors-table" *ngIf="!isLoading">
       <table mat-table [dataSource]="dataSource">
         
         <ng-container matColumnDef="donorName">

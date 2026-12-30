@@ -188,6 +188,22 @@ export interface DonorDialogData {
       margin-top: 16px;
       margin-bottom: 8px;
     }
+    /* Phones: fields stack one per line */
+    @media (max-width: 600px) {
+      .donor-form {
+        min-width: 0;
+      }
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .parish-toggle {
+        padding-bottom: 12px;
+      }
+      .donor-form input, .donor-form textarea {
+        font-size: 16px;
+      }
+    }
   `]
 })
 export class DonorDialogComponent {

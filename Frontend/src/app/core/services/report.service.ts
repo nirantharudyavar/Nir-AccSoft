@@ -88,6 +88,48 @@ export class ReportService {
       if (filters.voucherNo) params = params.set('voucherNo', filters.voucherNo);
       return this.http.get<VoucherReportModel[]>(`${this.apiUrl}/vouchers`, { params });
     }
+
+    getDonorNotPaid(years: number, asOfDate: string, includeNeverPaid: boolean): Observable<DonorNotPaidModel[]> {
+      const params = new HttpParams()
+        .set('years', years.toString())
+        .set('asOfDate', asOfDate)
+        .set('includeNeverPaid', includeNeverPaid.toString());
+      return this.http.get<DonorNotPaidModel[]>(`${this.apiUrl}/donor-not-paid`, { params });
+    }
+}
+
+export interface DonorNotPaidReceiptModel {
+  donorId: number;
+  receiptId: number;
+  receiptNumber: string;
+  receiptBook_Rno?: number | null;
+  receiptDate: string;
+  receivedDate?: string | null;
+  eventGroupName?: string | null;
+  eventStartDate?: string | null;
+  eventEndDate?: string | null;
+  eventYear: number;
+  paymentMode?: string | null;
+  cashAmount: number;
+  bankAmount: number;
+  amount: number;
+  referenceNumber?: string | null;
+  description?: string | null;
+}
+
+export interface DonorNotPaidModel {
+  donorId: number;
+  donorName: string;
+  mobileNumber?: string | null;
+  email?: string | null;
+  city?: string | null;
+  firstEventYear?: number | null;
+  lastEventYear?: number | null;
+  lastEventNames?: string | null;
+  yearsSinceLastPaid?: number | null;
+  receiptCount: number;
+  totalContribution: number;
+  receipts: DonorNotPaidReceiptModel[];
 }
 
 export interface VoucherReportModel {

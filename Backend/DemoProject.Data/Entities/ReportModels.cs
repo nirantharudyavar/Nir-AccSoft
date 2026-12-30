@@ -175,4 +175,41 @@ namespace DemoProject.Data.Entities
         public string ExpenseID { get; set; } = string.Empty;
         public string EventGroupName { get; set; } = string.Empty;
     }
+
+    // Donors Not Paid report: one row per donor whose last contribution (by event year) was N years ago
+    public class DonorNotPaidModel
+    {
+        public int DonorId { get; set; }
+        public string DonorName { get; set; } = string.Empty;
+        public string? MobileNumber { get; set; }
+        public string? Email { get; set; }
+        public string? City { get; set; }
+        public int? FirstEventYear { get; set; }
+        public int? LastEventYear { get; set; }
+        public string? LastEventNames { get; set; }
+        public int? YearsSinceLastPaid { get; set; }
+        public int ReceiptCount { get; set; }
+        public decimal TotalContribution { get; set; }
+        public System.Collections.Generic.List<DonorNotPaidReceiptModel> Receipts { get; set; } = new();
+    }
+
+    public class DonorNotPaidReceiptModel
+    {
+        public int DonorId { get; set; }
+        public int ReceiptId { get; set; }
+        public string ReceiptNumber { get; set; } = string.Empty;
+        public int? ReceiptBook_Rno { get; set; }
+        public DateTime ReceiptDate { get; set; }
+        public DateTime? ReceivedDate { get; set; }
+        public string? EventGroupName { get; set; }
+        public DateTime? EventStartDate { get; set; }
+        public DateTime? EventEndDate { get; set; }
+        public int EventYear { get; set; }
+        public string? PaymentMode { get; set; }
+        public decimal CashAmount { get; set; }
+        public decimal BankAmount { get; set; }
+        public decimal Amount { get; set; }
+        public string? ReferenceNumber { get; set; }
+        public string? Description { get; set; }
+    }
 }

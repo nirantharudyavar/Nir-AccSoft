@@ -179,6 +179,10 @@ export const routes: Routes = [
       {
         path: 'vouchers',
         loadComponent: () => import('./features/reports/vouchers/vouchers.component').then(m => m.VouchersComponent)
+      },
+      {
+        path: 'donor-not-paid',
+        loadComponent: () => import('./features/reports/donor-not-paid/donor-not-paid.component').then(m => m.DonorNotPaidComponent)
       }
     ]
   },

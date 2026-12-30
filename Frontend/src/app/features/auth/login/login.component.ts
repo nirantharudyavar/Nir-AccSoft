@@ -43,7 +43,9 @@ export class LoginComponent {
     const { loginId, password } = this.loginForm.value;
     this.authService.login(loginId, password).subscribe({
       next: () => {
-        this.router.navigate(['/dashboard']);
+        // Phones start on Donors (Dashboard is not part of the mobile version)
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+        this.router.navigate([isMobile ? '/masters/donors' : '/dashboard']);
       },
       error: (err) => {
         this.errorMessage = err.error?.message || 'Login failed. Please try again.';

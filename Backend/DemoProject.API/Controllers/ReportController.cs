@@ -78,5 +78,15 @@ namespace DemoProject.API.Controllers
             var report = await _service.GetVoucherReportAsync(eventGroupKey, financialYear, vendorKey, voucherNo);
             return Ok(report);
         }
+
+        [HttpGet("donor-not-paid")]
+        public async Task<IActionResult> GetDonorNotPaid([FromQuery] int years = 2, [FromQuery] DateTime? asOfDate = null, [FromQuery] bool includeNeverPaid = false)
+        {
+            if (years < 1 || years > 100)
+            {
+                return BadRequest(new { message = "Years must be between 1 and 100." });
+            }
+            return Ok(await _service.GetDonorNotPaidAsync(years, asOfDate, includeNeverPaid));
+        }
     }
 }

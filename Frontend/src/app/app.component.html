@@ -2,7 +2,12 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" routerLink="/dashboard">
+      <!-- Mobile: opens the slide-in menu -->
+      <button class="hamburger" type="button" (click)="mobileNavOpen = true" aria-label="Open menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <a class="brand" [routerLink]="homeRoute">
         <span class="brand-logo">
           <img src="assets/images/accsoft-logo.png" alt="AccSoft - Accounting Software">
         </span>
@@ -72,6 +77,33 @@
       </mat-menu>
     </div>
   </header>
+
+  <!-- MOBILE SLIDE-IN MENU (phones only) -->
+  <div class="mnav-backdrop" [class.open]="mobileNavOpen" (click)="mobileNavOpen = false"></div>
+  <aside class="mnav" [class.open]="mobileNavOpen" aria-label="Main menu">
+    <div class="mnav-head">
+      <span class="avatar">{{ userInitials }}</span>
+      <div class="mnav-user">
+        <div class="user-name">{{ currentUser.fullName }}</div>
+        <div class="user-email">{{ currentUser.email }}</div>
+      </div>
+      <button class="mnav-close" type="button" (click)="mobileNavOpen = false" aria-label="Close menu">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <nav class="mnav-body">
+      <!-- Phones show only the mobile pages (see MOBILE_ROUTES in app.component.ts) -->
+      <a *ngFor="let page of mobileMenus" class="mnav-item" [routerLink]="page.menuRoute" routerLinkActive="active">
+        <mat-icon>{{ page.menuIcon || 'insert_drive_file' }}</mat-icon>
+        <span>{{ page.menuName }}</span>
+      </a>
+    </nav>
+
+    <button class="mnav-item mnav-logout" type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon><span>Logout</span>
+    </button>
+  </aside>
 </div>
 
 <main class="main-content" [class.no-nav]="!currentUser">

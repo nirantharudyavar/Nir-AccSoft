@@ -1099,6 +1099,13 @@ mat-paginator, .mat-mdc-paginator {
 .mat-mdc-paginator .mat-mdc-select-value { font-size: 13px !important; }
 .mat-mdc-paginator .mat-mdc-form-field-subscript-wrapper { display: none !important; }
 
+/* Phones: keep the pager on one line (range + arrows only) */
+@media (max-width: 600px) {
+  .mat-mdc-paginator-page-size { display: none !important; }
+  .mat-mdc-paginator-container { justify-content: center !important; flex-wrap: nowrap !important; padding: 0 6px !important; }
+  .mat-mdc-paginator-range-actions { flex-wrap: nowrap !important; }
+}
+
 .mat-mdc-paginator .mat-mdc-icon-button {
   width: 28px !important;
   height: 28px !important;

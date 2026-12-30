@@ -101,6 +101,12 @@ export class DonorsComponent implements OnInit {
     });
   }
 
+  /** Mobile card: "Place, City, State" without blanks or repeats. */
+  placeText(d: Donor): string {
+    const parts = [d.dPlace, d.dCity, d.dState].map(p => (p || '').trim()).filter(p => !!p);
+    return parts.filter((p, i) => parts.findIndex(q => q.toLowerCase() === p.toLowerCase()) === i).join(', ');
+  }
+
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
@@ -109,6 +115,7 @@ export class DonorsComponent implements OnInit {
   openAddDialog(): void {
     const dialogRef = this.dialog.open(DonorDialogComponent, {
       width: '500px',
+      maxWidth: '95vw',
       data: { mode: 'add' } as DonorDialogData
     });
 
@@ -132,6 +139,7 @@ export class DonorsComponent implements OnInit {
   openEditDialog(donor: Donor): void {
     const dialogRef = this.dialog.open(DonorDialogComponent, {
       width: '500px',
+      maxWidth: '95vw',
       data: { mode: 'edit', donor: { ...donor } } as DonorDialogData
     });
 

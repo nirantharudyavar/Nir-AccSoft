@@ -208,5 +208,29 @@ namespace DemoProject.Repository.Implementations
 
             return vouchers;
         }
+
+        public async Task<IEnumerable<DonorNotPaidModel>> GetDonorNotPaidAsync(int years, DateTime? asOfDate, bool includeNeverPaid)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            using var multi = await connection.QueryMultipleAsync(
+                "NU_sp_Report_DonorNotPaid",
+                new { Years = years, AsOfDate = asOfDate?.Date, IncludeNeverPaid = includeNeverPaid },
+                commandType: CommandType.StoredProcedure);
+
+            var donors = (await multi.ReadAsync<DonorNotPaidModel>()).ToList();
+            var receiptsByDonor = (await multi.ReadAsync<DonorNotPaidReceiptModel>())
+                .GroupBy(r => r.DonorId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var donor in donors)
+            {
+                if (receiptsByDonor.TryGetValue(donor.DonorId, out var receipts))
+                {
+                    donor.Receipts = receipts;
+                }
+            }
+
+            return donors;
+        }
     }
 }

@@ -46,7 +46,7 @@ export class ReceiptsComponent implements OnInit {
   canEdit = false;
   canDelete = false;
 
-  displayedColumns: string[] = ['receiptNumber', 'receiptBook_Rno', 'receiptDate', 'donorName', 'eventGroupName', 'amount', 'paymentMode', 'actions'];
+  displayedColumns: string[] = ['receiptNumber', 'receiptBook_Rno', 'receiptDate', 'receivedDate', 'donorName', 'eventGroupName', 'amount', 'paymentMode', 'actions'];
   dataSource: MatTableDataSource<Receipt> = new MatTableDataSource<Receipt>();
 
   // KPI Metrics
