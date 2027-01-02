@@ -13,9 +13,6 @@
           </mat-select>
         </mat-form-field>
 
-        <div class="year-hint" *ngIf="lastPaidYearSel === ALL">
-          <strong>Every donor</strong> who has paid, any year
-        </div>
         <div class="year-hint" *ngIf="lastPaidYearSel">
           Paid for a <strong>{{ lastPaidYearSel }}</strong> event,
           nothing for {{ lastPaidYearSel + 1 }} onwards
@@ -25,21 +22,24 @@
           Include donors who never paid
         </mat-checkbox>
 
-        <mat-checkbox [(ngModel)]="parishOnly" class="never-paid">
-          Is Parish Member
-        </mat-checkbox>
+        <!-- Extra filters: only for All years -->
+        <ng-container *ngIf="lastPaidYearSel === ALL">
+          <mat-checkbox [(ngModel)]="parishOnly" class="never-paid">
+            Is Parish Member
+          </mat-checkbox>
 
-        <mat-form-field appearance="outline" class="num-field">
-          <mat-label>Total paid more than (₹)</mat-label>
-          <input matInput type="number" min="0" step="any" inputmode="decimal" placeholder="Any"
-                 [(ngModel)]="minTotalPaid" (keyup.enter)="viewReport()">
-        </mat-form-field>
+          <mat-form-field appearance="outline" class="num-field">
+            <mat-label>Total paid more than (₹)</mat-label>
+            <input matInput type="number" min="0" step="any" inputmode="decimal" placeholder="Any"
+                   [(ngModel)]="minTotalPaid" (keyup.enter)="viewReport()">
+          </mat-form-field>
 
-        <mat-form-field appearance="outline" class="num-field">
-          <mat-label>Receipts more than</mat-label>
-          <input matInput type="number" min="0" step="1" inputmode="numeric" placeholder="Any"
-                 [(ngModel)]="minReceipts" (keyup.enter)="viewReport()">
-        </mat-form-field>
+          <mat-form-field appearance="outline" class="num-field">
+            <mat-label>Receipts more than</mat-label>
+            <input matInput type="number" min="0" step="1" inputmode="numeric" placeholder="Any"
+                   [(ngModel)]="minReceipts" (keyup.enter)="viewReport()">
+          </mat-form-field>
+        </ng-container>
 
         <div class="actions">
           <button mat-raised-button color="primary" (click)="viewReport()">View Report</button>
@@ -142,10 +142,6 @@
             </div>
             <div class="np-event-amt">{{ r.amount | currency:'INR':'symbol':'1.0-0' }}</div>
           </div>
-          <div class="np-event-total">
-            <span>Total contribution so far</span>
-            <strong>{{ d.totalContribution | currency:'INR':'symbol':'1.2-2' }}</strong>
-          </div>
         </div>
       </div>
     </div>
@@ -239,12 +235,6 @@
                   <td class="text-right">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td>
                 </tr>
               </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="4">Total contribution so far ({{ d.receiptCount }} receipt{{ d.receiptCount === 1 ? '' : 's' }})</td>
-                  <td class="text-right">{{ d.totalContribution | currency:'INR':'symbol':'1.2-2' }}</td>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </td>

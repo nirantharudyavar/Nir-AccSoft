@@ -15,10 +15,12 @@
   padding: 4px 14px 12px !important;
 }
 
+/* One row, everything lined up on the input boxes: fields have their label above,
+   so items sit on the bottom edge and all controls share the 32px box height */
 .filters {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  gap: 10px 14px;
+  align-items: flex-end;
   flex-wrap: wrap;
 }
 
@@ -31,7 +33,7 @@
 }
 
 .filters .num-field {
-  width: 180px;
+  width: 160px;
 }
 
 .extra-filters {
@@ -40,8 +42,12 @@
 }
 
 .year-hint {
-  margin-bottom: 18px;
-  padding: 6px 12px;
+  display: block;
+  line-height: 30px;
+  height: 32px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--canvas);
@@ -50,19 +56,30 @@
 }
 
 .never-paid {
-  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  white-space: nowrap;
+}
+
+.never-paid ::ng-deep .mdc-form-field {
+  height: 32px;
+}
+
+.never-paid ::ng-deep .mdc-form-field > label {
+  padding-left: 0;
 }
 
 .actions {
   display: flex;
   gap: 8px;
   align-items: center;
-  height: 34px;
-  margin-bottom: 18px;
+  height: 32px;
+  margin-left: auto;
 }
 
 .actions button {
-  height: 34px !important;
+  height: 32px !important;
 }
 
 .actions .mat-mdc-button:not(.mat-primary) {
@@ -350,12 +367,6 @@
   text-overflow: ellipsis;
 }
 
-.detail-table tfoot td {
-  font-weight: 650;
-  color: var(--ink);
-  border-bottom: none;
-  background: var(--canvas);
-}
 
 .total-row-footer td {
   border-top: 1px solid var(--line);
@@ -408,7 +419,8 @@
   }
 
   .filters mat-form-field,
-  .filters .years-field {
+  .filters .years-field,
+  .filters .num-field {
     width: 100%;
   }
 
@@ -423,7 +435,12 @@
 
   .actions {
     height: auto;
-    margin-bottom: 0;
+    margin: 4px 0 0;
+    width: 100%;
+  }
+
+  .never-paid {
+    margin-left: -8px;  /* line the tick box up with the fields */
   }
 
   .actions button {
@@ -631,13 +648,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .np-event-total {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 0 4px;
-    font-size: 14px;
-    color: var(--ink);
-  }
 }
 
 @media print {
