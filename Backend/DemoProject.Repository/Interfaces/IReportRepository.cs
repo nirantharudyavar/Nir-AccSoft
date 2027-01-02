@@ -17,6 +17,6 @@ namespace DemoProject.Repository.Interfaces
         Task<ReceiptsPaymentsReportModel> GetReceiptsPaymentsAsync(string financialYear);
         Task<AccountLedgerResponseModel> GetAccountLedgerAsync(int accountId, DateTime fromDate, DateTime toDate);
         Task<IEnumerable<VoucherReportModel>> GetVoucherReportAsync(int? eventGroupKey, string? financialYear, int? vendorKey, string? voucherNo);
-        Task<IEnumerable<DonorNotPaidModel>> GetDonorNotPaidAsync(int years, DateTime? asOfDate, bool includeNeverPaid);
+        Task<IEnumerable<DonorNotPaidModel>> GetDonorNotPaidAsync(int? years, int? lastPaidYear, DateTime? asOfDate, bool includeNeverPaid, bool allYears = false);
     }
 }

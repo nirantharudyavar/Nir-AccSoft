@@ -1,0 +1,59 @@
+<section class="page-hero">
+  <div class="container">
+    <span class="kicker">Contact us</span>
+    <h1>Get in touch</h1>
+    <p class="lead">Questions about a programme, want to perform with us, or support our work? Reach out.</p>
+  </div>
+</section>
+<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<section class="container body">
+  <div class="info">
+    <div class="card">
+      <h3>Address</h3>
+      <p><strong>{{ site.name }}<sup class="reg">®</sup></strong></p>
+      @for (line of site.addressLines; track line) { <p>{{ line }}</p> }
+      <a class="link-arrow" [href]="mapLink" target="_blank" rel="noopener">Open in Google Maps →</a>
+    </div>
+    @if (site.phone || site.email || site.whatsapp) {
+      <div class="card">
+        <h3>Call or write</h3>
+        @if (site.phone) { <p><span class="k">Phone</span><a [href]="'tel:' + site.phone">{{ site.phone }}</a></p> }
+        @if (site.whatsapp) { <p><span class="k">WhatsApp</span><a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener">Chat with us</a></p> }
+        @if (site.email) { <p><span class="k">Email</span><a [href]="'mailto:' + site.email">{{ site.email }}</a></p> }
+      </div>
+    }
+    @if (!site.phone && !site.email && !site.whatsapp) {
+      <div class="card">
+        <h3>Call or write</h3>
+        <p class="muted">Phone and email details will be listed here soon. Meanwhile, do say hello at any of our programmes.</p>
+      </div>
+    }
+    @if (social.length) {
+      <div class="card">
+        <h3>Follow us</h3>
+        <div class="social">
+          @for (s of social; track s.label) { <a [href]="s.url" target="_blank" rel="noopener" class="btn btn-ghost">{{ s.label }}</a> }
+        </div>
+      </div>
+    }
+
+    @if (canMessage) {
+      <form class="card form" (ngSubmit)="site.email ? sendEmail() : sendWhatsApp()" novalidate>
+        <h3>Send us a message</h3>
+        <label>Your name<input name="name" [(ngModel)]="form.name" autocomplete="name" required></label>
+        <label>Phone or email <small>(so we can reply)</small><input name="reply" [(ngModel)]="form.reply" autocomplete="email"></label>
+        <label>Message<textarea name="message" rows="5" [(ngModel)]="form.message" required></textarea></label>
+        @if (error) { <p class="err" role="alert">{{ error }}</p> }
+        <div class="send">
+          @if (site.email) { <button type="button" class="btn btn-red" (click)="sendEmail()">Send by email</button> }
+          @if (site.whatsapp) { <button type="button" class="btn btn-dark" (click)="sendWhatsApp()">Send on WhatsApp</button> }
+        </div>
+      </form>
+    }
+  </div>
+
+  <div class="map">
+    <iframe [src]="mapUrl" title="Map of Udyavara" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>

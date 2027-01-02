@@ -121,6 +121,8 @@ namespace DemoProject.Business.DTOs
         public int LanguageKey { get; set; }
         public string LanguageName { get; set; } = string.Empty;
         public string EventName { get; set; } = string.Empty;
+        public string? EventNameK { get; set; }
+        public string? EventSubCategory { get; set; }
         public DateTime? EventDate { get; set; }
         public bool IsActive { get; set; }
     }
@@ -131,6 +133,8 @@ namespace DemoProject.Business.DTOs
         public int EventGroupKey { get; set; }
         public int LanguageKey { get; set; }
         public string EventName { get; set; } = string.Empty;
+        public string? EventNameK { get; set; }
+        public string? EventSubCategory { get; set; }
         public DateTime? EventDate { get; set; }
     }
 }

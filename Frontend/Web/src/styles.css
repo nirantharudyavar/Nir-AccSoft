@@ -1,0 +1,84 @@
+/* Colours taken from the Niranthar programme brochure */
+:root {
+  --yellow: #ffc83a;
+  --ink: #1e1b2e;
+  --cream: #fff8ec;
+  --red: #d7263d;
+  --purple: #6b2d90;
+  --teal: #0e7a6e;
+  --rust: #b5500b;
+  --blue: #1f5fc1;
+  --magenta: #b5179e;
+  --green: #2e7d32;
+  --ochre: #8a5a00;
+  --indigo: #3d3db4;
+  --text: #24212f;
+  --muted: #5f5b6b;
+  --line: #ece3d2;
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --kn: 'Noto Sans Kannada', 'Inter', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); color: var(--text); background: var(--cream); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+a { color: var(--blue); }
+h1, h2, h3 { color: var(--ink); line-height: 1.05; }
+h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; }
+[lang="kn"] { font-family: var(--kn); }
+/* Registered mark after the name: small, raised, in the body font so the circle stays clear */
+.reg { font-family: var(--body); font-weight: 700; font-size: .5em; line-height: 0; vertical-align: baseline; position: relative; top: -.75em; margin-left: .08em; letter-spacing: 0; }
+
+.container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 72px 0; }
+.kicker { display: inline-block; background: var(--ink); color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .16em;
+          text-transform: uppercase; padding: 8px 18px; border-radius: 999px; margin-bottom: 16px; }
+.section-title { font-size: clamp(34px, 5vw, 56px); margin: 0 0 12px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 680px; margin: 0; }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
+
+.stripe { display: grid; grid-template-columns: repeat(9, 1fr); height: 12px; }
+.stripe span:nth-child(1) { background: var(--red); }     .stripe span:nth-child(2) { background: var(--purple); }
+.stripe span:nth-child(3) { background: var(--teal); }    .stripe span:nth-child(4) { background: var(--rust); }
+.stripe span:nth-child(5) { background: var(--blue); }    .stripe span:nth-child(6) { background: var(--magenta); }
+.stripe span:nth-child(7) { background: var(--green); }   .stripe span:nth-child(8) { background: var(--ochre); }
+.stripe span:nth-child(9) { background: var(--indigo); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 999px; font-weight: 800; font-size: 15px;
+       letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 2px solid transparent; cursor: pointer;
+       transition: transform .15s, background .15s; font-family: var(--body); }
+.btn:hover { transform: translateY(-2px); }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
+.link-arrow { font-weight: 800; color: var(--red); text-decoration: none; white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; font-size: 14px; }
+.link-arrow:hover { text-decoration: underline; }
+
+.pill { display: inline-block; color: #fff; font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase;
+        padding: 8px 18px; border-radius: 999px; text-decoration: none; }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; align-items: start; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+.state { padding: 40px; text-align: center; color: var(--muted); background: #fff; border: 2px dashed var(--line); border-radius: 22px; }
+
+/* Year heading + programme cards (Home and Events) */
+.year-block { --c: #3d3db4; margin-top: 34px; }
+.year { font-family: var(--display); font-weight: 400; display: flex; align-items: center; gap: 16px; margin: 0 0 18px; }
+.year::after { content: ''; flex: 1; height: 4px; border-radius: 2px; background: var(--c); opacity: .35; }
+.ypill { background: var(--c); color: #fff; font-size: 46px; line-height: 1; padding: 8px 26px 6px; border-radius: 999px; }
+.ycount { font-family: var(--body); font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--c); background: #fff; border: 2px solid var(--c); border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+@media (max-width: 760px) { .ypill { font-size: 36px; padding: 6px 20px 4px; } .ycount { font-size: 11px; } }
+
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+@media (max-width: 960px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .container { padding: 0 16px; }
+  .section { padding: 52px 0; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .lead { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

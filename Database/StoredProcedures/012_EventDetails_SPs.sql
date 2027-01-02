@@ -6,12 +6,16 @@ CREATE OR ALTER PROCEDURE NU_sp_EventDetail_Insert
     @LanguageKey INT,
     @EventName VARCHAR(100),
     @EventDate DATETIME,
-    @CreatedBy INT
+    @CreatedBy INT,
+    @EventNameK NVARCHAR(500) = NULL,
+    @EventSubCategory NVARCHAR(100) = NULL
 AS
 BEGIN
-    INSERT INTO NU_EventDetails (EventCategoryKey, EventGroupKey, LanguageKey, EventName, EventDate, IsActive, CreatedBy, CreatedDate, ModifiedDate)
-    VALUES (@EventCategoryKey, @EventGroupKey, @LanguageKey, @EventName, @EventDate, 1, @CreatedBy, GETDATE(), GETDATE());
-    
+    INSERT INTO NU_EventDetails (EventCategoryKey, EventGroupKey, LanguageKey, EventName, EventName_K, EventSubCategory, EventDate, IsActive, CreatedBy, CreatedDate, ModifiedDate)
+    VALUES (@EventCategoryKey, @EventGroupKey, @LanguageKey, @EventName,
+            NULLIF(LTRIM(RTRIM(@EventNameK)), N''), NULLIF(LTRIM(RTRIM(@EventSubCategory)), N''),
+            @EventDate, 1, @CreatedBy, GETDATE(), GETDATE());
+
     SELECT SCOPE_IDENTITY() AS EventKey;
 END;
 GO
@@ -24,7 +28,9 @@ CREATE OR ALTER PROCEDURE NU_sp_EventDetail_Update
     @EventName VARCHAR(100),
     @EventDate DATETIME,
     @IsActive BIT,
-    @ModifiedBy INT
+    @ModifiedBy INT,
+    @EventNameK NVARCHAR(500) = NULL,
+    @EventSubCategory NVARCHAR(100) = NULL
 AS
 BEGIN
     UPDATE NU_EventDetails
@@ -32,6 +38,9 @@ BEGIN
         EventGroupKey = @EventGroupKey,
         LanguageKey = @LanguageKey,
         EventName = @EventName,
+        -- NULL means "not sent" (keep the stored value); an empty string clears it.
+        EventName_K = CASE WHEN @EventNameK IS NULL THEN EventName_K ELSE NULLIF(LTRIM(RTRIM(@EventNameK)), N'') END,
+        EventSubCategory = CASE WHEN @EventSubCategory IS NULL THEN EventSubCategory ELSE NULLIF(LTRIM(RTRIM(@EventSubCategory)), N'') END,
         EventDate = @EventDate,
         IsActive = @IsActive,
         ModifiedBy = @ModifiedBy,
@@ -56,16 +65,18 @@ GO
 CREATE OR ALTER PROCEDURE NU_sp_EventDetail_GetAll
 AS
 BEGIN
-    SELECT 
-        ed.EventKey, 
-        ed.EventCategoryKey, 
+    SELECT
+        ed.EventKey,
+        ed.EventCategoryKey,
         ec.EventCatName AS EventCategoryName,
-        ed.EventGroupKey, 
+        ed.EventSubCategory,
+        ed.EventGroupKey,
         eg.EventGroupName,
-        ed.LanguageKey, 
+        ed.LanguageKey,
         lm.LangName AS LanguageName,
-        ed.EventName, 
-        ed.EventDate, 
+        ed.EventName,
+        ed.EventName_K AS EventNameK,
+        ed.EventDate,
         ed.IsActive
     FROM NU_EventDetails ed
     LEFT JOIN NU_EventCategoryMaster ec ON ed.EventCategoryKey = ec.EventCatKey

@@ -86,6 +86,10 @@ builder.Services.AddScoped<DemoProject.Business.Interfaces.IOpeningBalanceServic
 builder.Services.AddScoped<DemoProject.Repository.Interfaces.IDashboardRepository, DemoProject.Repository.Implementations.DashboardRepository>();
 builder.Services.AddScoped<DemoProject.Business.Interfaces.IDashboardService, DemoProject.Business.Implementations.DashboardService>();
 
+// Public website (read-only programme data, no login)
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<DemoProject.Repository.Interfaces.IPublicRepository, DemoProject.Repository.Implementations.PublicRepository>();
+
 // AutoMapper
 builder.Services.AddAutoMapper(cfg => {
     cfg.AddMaps(typeof(DemoProject.Business.DTOs.CategoryProfile).Assembly);

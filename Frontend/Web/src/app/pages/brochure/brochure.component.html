@@ -1,0 +1,109 @@
+<button type="button" class="dl" (click)="download()" [disabled]="busy() || state() !== 'ready'"
+        [attr.aria-label]="busy() ? 'Preparing PDF' : 'Download brochure as PDF'" [title]="busy() ? 'Preparing PDF…' : 'Download PDF'">
+  @if (busy()) {
+    <span class="spin" aria-hidden="true"></span>
+  } @else {
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  }
+  <span class="dl-text">PDF</span>
+</button>
+
+<h1 class="sr-only">Niranthar Udyavar® programmes brochure</h1>
+<div class="wrap">
+  @switch (state()) {
+    @case ('loading') { <div class="state">Loading brochure…</div> }
+    @case ('error') { <div class="state">The brochure could not be loaded right now. Please try again later.</div> }
+  }
+  <div class="sheets" [class.hidden]="state() !== 'ready'">
+
+    <!-- ===================== PAGE 1 ===================== -->
+    <div class="sheet" [style.height.px]="pageH * scale()">
+      <div #page class="page" [style.transform]="'scale(' + scale() + ')'">
+        <div class="cover">
+          <span class="c c-red"></span><span class="c c-mag"></span><span class="c c-rust"></span>
+          <span class="c c-blue"></span><span class="c c-teal"></span><span class="c c-pur"></span>
+          <span class="logo-disc"><img src="assets/images/niranthar-logo.png" alt="Niranthar Udyavar logo"></span>
+
+          <span class="kick">Our cultural programmes</span>
+          <h2 class="name">Niranthar Udyavar<span class="rmark">®</span></h2>
+          <p class="name-kn"><span lang="kn">ನಿರಂತರ್ ಉದ್ಯಾವರ್</span><span class="rmark kn-r">®</span></p>
+          <p class="years">{{ firstYear() }} — {{ lastYear() }}</p>
+          <div class="arts">
+            @for (a of arts; track a.label) { <span [style.background]="a.color">{{ a.label }}</span> }
+          </div>
+          <div class="stats">
+            <div><strong style="color:#d7263d">{{ stats().shows }}</strong><span>Programmes</span></div>
+            <div><strong style="color:#1f5fc1">{{ cards().length }}</strong><span>Seasons</span></div>
+            <div><strong style="color:#0e7a6e">{{ stats().languages.length }}</strong><span>Languages</span></div>
+          </div>
+        </div>
+        <div class="stripe9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+        <div class="grid1">
+          @for (col of [0, 1, 2]; track col) {
+            <div class="col">
+              @for (c of page1().slice(col * 2, col * 2 + 2); track c.season.year) {
+                <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: c, big: false }" />
+              }
+              @if (col === 2) {
+                <div class="langs">
+                  <h3>On stage in {{ languages().length }} languages</h3>
+                  <div class="lang-pills">
+                    @for (l of languages(); track l.name) { <span [style.background]="l.color">{{ l.name }} {{ l.count }}</span> }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE 2 ===================== -->
+    <div class="sheet" [style.height.px]="pageH * scale()">
+      <div #page class="page" [style.transform]="'scale(' + scale() + ')'">
+        @if (page2().length) {
+          <h2 class="p2-title">Programmes <b class="y1" [style.color]="page2()[0].season.color">{{ page2()[0].season.year }}</b> — <b [style.color]="page2()[page2().length - 1].season.color">{{ page2()[page2().length - 1].season.year }}</b></h2>
+        }
+        <img class="p2-logo" src="assets/images/niranthar-logo.png" alt="Niranthar Udyavar logo">
+        <div class="grid2">
+          @for (c of page2(); track c.season.year) {
+            <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: c, big: true }" />
+          }
+        </div>
+        <div class="band">
+          <span class="c b-teal"></span><span class="c b-red"></span><span class="c b-blue"></span>
+          <h3>Be part of the next season</h3>
+          <div class="band-pills">
+            <div><span>Poetry</span><span>Film</span><span>Music</span></div>
+            <div><span>Theatre</span><span>Workshop</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #cardTpl let-c let-big="big">
+  <article class="card" [class.big]="big" [style.background]="c.tint" [style.--c]="c.season.color" [style.--line]="c.line" [style.flex-grow]="c.season.shows.length">
+    <header [style.background]="c.season.color">
+      <span class="yr">{{ c.season.year }}</span>
+      <span class="cnt" [style.color]="c.season.color">{{ showCount(c.season.shows.length) }}</span>
+    </header>
+    <div class="rows">
+      @for (s of c.season.shows; track s.eventKey) {
+        <div class="row" [style.borderColor]="c.line">
+          <span class="n" [attr.lang]="s.eventNameK ? 'kn' : null">{{ s.eventNameK || s.eventName }}</span>
+          <span class="m" [style.color]="c.season.color">{{ s.eventDate ? (s.eventDate.substring(8, 10) + ' ' + month(s.eventDate)) : '' }}{{ meta(s) }}</span>
+        </div>
+      }
+    </div>
+    @if (c.season.festivals.length) {
+      <footer [style.background]="c.season.color" [class.two]="c.season.festivals.length > 1">
+        @for (f of c.season.festivals; track f.title + f.range) {
+          <div><strong>{{ f.title }}</strong><span>{{ f.range }} · {{ f.count }}</span></div>
+        }
+      </footer>
+    }
+  </article>
+</ng-template>

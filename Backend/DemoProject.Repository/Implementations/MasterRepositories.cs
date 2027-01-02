@@ -132,6 +132,14 @@ namespace DemoProject.Repository.Implementations
             return await connection.QueryAsync<Donor>("NU_sp_Donor_GetAll", commandType: CommandType.StoredProcedure);
         }
 
+        public async Task<IEnumerable<DonorSearchResult>> SearchAsync(bool neverPaid, bool parishOnly, decimal? minTotalPaid, int? minReceipts)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            return await connection.QueryAsync<DonorSearchResult>("NU_sp_Donor_Search",
+                new { NeverPaid = neverPaid, ParishOnly = parishOnly, MinTotalPaid = minTotalPaid, MinReceipts = minReceipts },
+                commandType: CommandType.StoredProcedure);
+        }
+
         public async Task<bool> ExistsByNameAsync(string donorName, int? excludeId = null)
         {
             using var connection = _connectionFactory.CreateConnection();
@@ -339,6 +347,8 @@ namespace DemoProject.Repository.Implementations
             parameters.Add("@LanguageKey", entity.LanguageKey);
             parameters.Add("@EventName", entity.EventName);
             parameters.Add("@EventDate", entity.EventDate);
+            parameters.Add("@EventNameK", entity.EventNameK, DbType.String);
+            parameters.Add("@EventSubCategory", entity.EventSubCategory, DbType.String);
             parameters.Add("@CreatedBy", createdBy);
             return await connection.ExecuteScalarAsync<int>("NU_sp_EventDetail_Insert", parameters, commandType: CommandType.StoredProcedure);
         }
@@ -353,6 +363,8 @@ namespace DemoProject.Repository.Implementations
             parameters.Add("@LanguageKey", entity.LanguageKey);
             parameters.Add("@EventName", entity.EventName);
             parameters.Add("@EventDate", entity.EventDate);
+            parameters.Add("@EventNameK", entity.EventNameK, DbType.String);
+            parameters.Add("@EventSubCategory", entity.EventSubCategory, DbType.String);
             parameters.Add("@IsActive", entity.IsActive);
             parameters.Add("@ModifiedBy", modifiedBy);
             await connection.ExecuteAsync("NU_sp_EventDetail_Update", parameters, commandType: CommandType.StoredProcedure);

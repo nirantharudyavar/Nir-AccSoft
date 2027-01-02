@@ -38,6 +38,14 @@ namespace DemoProject.Data.Entities
         public bool IsActive { get; set; }
     }
 
+    // Donor master list with payment totals (NU_sp_Donor_Search)
+    public class DonorSearchResult : Donor
+    {
+        public int ReceiptCount { get; set; }
+        public decimal TotalPaid { get; set; }
+        public DateTime? LastReceiptDate { get; set; }
+    }
+
     public class Vendor
     {
         public int VendorId { get; set; }
@@ -75,6 +83,8 @@ namespace DemoProject.Data.Entities
         public int LanguageKey { get; set; }
         public string LanguageName { get; set; } = string.Empty;
         public string EventName { get; set; } = string.Empty;
+        public string? EventNameK { get; set; }
+        public string? EventSubCategory { get; set; }
         public DateTime? EventDate { get; set; }
         public bool IsActive { get; set; }
     }

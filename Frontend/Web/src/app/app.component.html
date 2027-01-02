@@ -1,0 +1,58 @@
+@if (!bare) {
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container bar">
+    <a routerLink="/" class="brand" aria-label="Niranthar Udyavar® home">
+      <img src="assets/images/niranthar-logo.png" alt="" width="44" height="44">
+      <span>{{ site.name }}<sup class="reg">®</sup></span>
+    </a>
+    <button type="button" class="burger" (click)="menuOpen = !menuOpen"
+            [attr.aria-expanded]="menuOpen" aria-controls="site-nav" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="site-nav" [class.open]="menuOpen" aria-label="Main">
+      @for (l of links; track l.path) {
+        <a [routerLink]="l.path" routerLinkActive="active" [routerLinkActiveOptions]="l.exact ? exactMatch : partialMatch">{{ l.label }}</a>
+      }
+    </nav>
+  </div>
+</header>
+}
+
+<main id="main">
+  <router-outlet />
+</main>
+
+@if (!bare) {
+<footer class="site-footer">
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="container cols">
+    <div>
+      <div class="fbrand">
+        <img src="assets/images/niranthar-logo.png" alt="" width="52" height="52">
+        <div>
+          <strong>{{ site.name }}<sup class="reg">®</sup></strong>
+          @for (line of site.addressLines; track line) { <span>{{ line }}</span> }
+          @if (site.phone) { <span><a [href]="'tel:' + site.phone">{{ site.phone }}</a></span> }
+          @if (site.email) { <span><a [href]="'mailto:' + site.email">{{ site.email }}</a></span> }
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      @for (l of links; track l.path) { <p><a [routerLink]="l.path">{{ l.label }}</a></p> }
+    </div>
+    @if (social.length) {
+      <div>
+        <h4>Follow</h4>
+        @for (s of social; track s.label) { <p><a [href]="s.url" target="_blank" rel="noopener">{{ s.label }}</a></p> }
+      </div>
+    }
+  </div>
+  <div class="container legal">
+    <span>© {{ year }} {{ site.legalName }}</span>
+    @if (site.adminUrl) { <a [href]="site.adminUrl">Member login</a> }
+  </div>
+</footer>
+}

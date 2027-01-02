@@ -80,13 +80,31 @@ namespace DemoProject.API.Controllers
         }
 
         [HttpGet("donor-not-paid")]
-        public async Task<IActionResult> GetDonorNotPaid([FromQuery] int years = 2, [FromQuery] DateTime? asOfDate = null, [FromQuery] bool includeNeverPaid = false)
+        public async Task<IActionResult> GetDonorNotPaid([FromQuery] int? lastPaidYear = null, [FromQuery] int? years = null, [FromQuery] DateTime? asOfDate = null, [FromQuery] bool includeNeverPaid = false, [FromQuery] bool allYears = false)
         {
-            if (years < 1 || years > 100)
+            // allYears: every donor who has contributed, any year.
+            // lastPaidYear: donors whose last contribution was for an event in that year.
+            // years (older option): counted back from the latest event year that has started.
+            if (allYears)
             {
-                return BadRequest(new { message = "Years must be between 1 and 100." });
+                return Ok(await _service.GetDonorNotPaidAsync(null, null, asOfDate, includeNeverPaid, true));
             }
-            return Ok(await _service.GetDonorNotPaidAsync(years, asOfDate, includeNeverPaid));
+            if (lastPaidYear.HasValue)
+            {
+                if (lastPaidYear < 2000 || lastPaidYear > DateTime.Today.Year)
+                {
+                    return BadRequest(new { message = "Select a valid year." });
+                }
+            }
+            else
+            {
+                years ??= 2;
+                if (years < 1 || years > 100)
+                {
+                    return BadRequest(new { message = "Years must be between 1 and 100." });
+                }
+            }
+            return Ok(await _service.GetDonorNotPaidAsync(years, lastPaidYear, asOfDate, includeNeverPaid));
         }
     }
 }

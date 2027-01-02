@@ -1,0 +1,77 @@
+<section class="page-hero">
+  <div class="container intro">
+    <div>
+      <span class="kicker">About us</span>
+      <h1>Keeping the stage alive in <span class="hl">Udyavara</span></h1>
+      <p class="lead">
+        {{ site.name }}<sup class="reg">®</sup> is a registered cultural organisation in Udyavara, Udupi.
+        @if (stats().firstYear) { Since our first play in {{ stats().firstYear }}, }
+        we have staged drama, poetry evenings, films and felicitations for our community@if (stats().languages.length) {,
+        in {{ stats().languages.join(', ') }}}.
+      </p>
+    </div>
+    <div class="disc"><img src="assets/images/niranthar-logo.png" alt="Niranthar Udyavar logo" width="150" height="160"></div>
+  </div>
+</section>
+<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<section class="section">
+  <div class="container story">
+    <div>
+      <span class="kicker">Our name</span>
+      <h2 class="section-title">Niranthar means “continuous”</h2>
+    </div>
+    <div>
+      <p>The name says what we set out to do: keep the arts going in Udyavara, year after year.
+        Our logo shows that idea, with a flame rising from a loop that never ends.</p>
+      <p>Each year brings new plays, new voices and new audiences. Many of our programmes come back
+        every year, and the people who perform, organise and sponsor them are what keep them going.</p>
+    </div>
+  </div>
+</section>
+
+@if (series().length) {
+  <section class="section alt">
+    <div class="container">
+      <span class="kicker">Signature programmes</span>
+      <h2 class="section-title">Programmes that come back every year</h2>
+      <div class="grid-3 series">
+        @for (s of series(); track s.key) {
+          <a class="serie" [style.--c]="s.color" routerLink="/events" [queryParams]="{ q: s.title }">
+            <h3>{{ s.title }}</h3>
+            <p>{{ s.text }}</p>
+            <div class="facts">
+              <span class="fact"><small>{{ s.editions === 1 ? 'Edition' : 'Editions' }}</small><strong>{{ s.editions }}</strong></span>
+              @if (s.since) { <span class="fact"><small>Since</small><strong>{{ s.since }}</strong></span> }
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="section">
+  <div class="container">
+    <span class="kicker">Our journey</span>
+    <h2 class="section-title">Year by year</h2>
+    @switch (state()) {
+      @case ('loading') { <div class="state">Loading…</div> }
+      @case ('error') { <div class="state">Our timeline could not be loaded right now.</div> }
+      @default {
+        <ol class="timeline">
+          @for (t of timeline(); track t.year) {
+            <li>
+              <span class="ty" [style.background]="t.color">{{ t.year }}</span>
+              <div class="titems">
+                @for (p of t.items; track p.eventGroupId) {
+                  <a routerLink="/events" [queryParams]="{ year: t.year }" class="tchip" [style.--c]="t.color">{{ p.eventGroupName }}</a>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    }
+  </div>
+</section>

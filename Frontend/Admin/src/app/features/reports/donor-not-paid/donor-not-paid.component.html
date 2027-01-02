@@ -1,0 +1,247 @@
+<div class="report-container">
+  <mat-card class="no-print">
+    <mat-card-header>
+      <mat-card-title>Donors Not Paid</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="filters">
+        <mat-form-field appearance="outline" class="years-field">
+          <mat-label>Last paid in the year</mat-label>
+          <mat-select [(ngModel)]="lastPaidYearSel">
+            <mat-option [value]="ALL">All years</mat-option>
+            <mat-option *ngFor="let y of yearOptions" [value]="y">{{ y }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="year-hint" *ngIf="lastPaidYearSel === ALL">
+          <strong>Every donor</strong> who has paid, any year
+        </div>
+        <div class="year-hint" *ngIf="lastPaidYearSel">
+          Paid for a <strong>{{ lastPaidYearSel }}</strong> event,
+          nothing for {{ lastPaidYearSel + 1 }} onwards
+        </div>
+
+        <mat-checkbox [(ngModel)]="includeNeverPaid" class="never-paid">
+          Include donors who never paid
+        </mat-checkbox>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" (click)="viewReport()">View Report</button>
+          <button mat-button (click)="clearFilters()">Clear</button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="isLoading" class="loading-spinner">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <mat-card *ngIf="hasRun && !isLoading" class="report-result printable-area">
+    <div class="report-header">
+      <h2>NIRANTHAR UDYAVAR</h2>
+      <h3>DONORS NOT PAID</h3>
+      <p>
+        <ng-container *ngIf="!isAll">
+          Last paid in <strong>{{ lastPaidYear }}</strong>:
+          last contributed to a <strong>{{ lastPaidYear }}</strong> event, nothing for events from {{ lastPaidYear + 1 }} onwards</ng-container>
+        <ng-container *ngIf="isAll">
+          <strong>All years</strong>: every donor who has contributed, with the year of their last contribution</ng-container><span *ngIf="appliedIncludeNeverPaid">, including donors who never paid</span>
+        <br><span class="basis-note">Year is taken from the event group's start date, not the receipt date.</span>
+      </p>
+    </div>
+
+    <div class="toolbar no-print">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search donor, mobile, email or city</mat-label>
+        <input matInput (keyup)="applySearch($event)">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="kpis">
+        <div class="kpi"><span>Donors</span><strong>{{ donorCount }}</strong></div>
+        <div class="kpi"><span>Contribution so far</span><strong>{{ grandTotal | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+      </div>
+
+      <div class="action-bar">
+        <button mat-raised-button (click)="toggleAll()" [disabled]="!donorCount">
+          <mat-icon>{{ allExpanded ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+          {{ allExpanded ? 'Collapse all' : 'Expand all' }}
+        </button>
+        <button mat-raised-button color="accent" (click)="exportExcel()" [disabled]="!donorCount">
+          <mat-icon>table_view</mat-icon> Export Excel
+        </button>
+        <button mat-raised-button color="warn" (click)="exportPDF()" [disabled]="!donorCount"
+                matTooltip="Expanded donors include their receipt lines">
+          <mat-icon>picture_as_pdf</mat-icon> Export PDF
+        </button>
+        <button mat-raised-button (click)="printReport()">
+          <mat-icon>print</mat-icon> Print
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!dataSource.data.length" class="empty-state">
+      <mat-icon>task_alt</mat-icon>
+      <p *ngIf="!isAll">No donor's last contribution was for a {{ lastPaidYear }} event.</p>
+      <p *ngIf="isAll">No donor has contributed yet.</p>
+    </div>
+
+    <!-- Phones: one card per donor, tap to expand -->
+    <div class="np-cards" *ngIf="dataSource.data.length">
+      <div class="np-card" *ngFor="let d of dataSource.connect() | async" [class.is-open]="expanded.has(d.donorId)">
+        <button type="button" class="np-card-head" (click)="toggle(d)" [attr.aria-expanded]="expanded.has(d.donorId)">
+          <div class="np-card-main">
+            <div class="np-name">{{ d.donorName }}</div>
+            <div class="np-sub">
+              <span *ngIf="d.lastEventYear">Last event {{ d.lastEventYear }}<ng-container *ngIf="d.lastEventNames"> · {{ d.lastEventNames }}</ng-container></span>
+              <span *ngIf="!d.lastEventYear" class="badge-never">Never paid</span>
+            </div>
+            <div class="np-meta">
+              <span *ngIf="d.city"><mat-icon>place</mat-icon>{{ d.city }}</span>
+              <span>{{ d.receiptCount }} receipt{{ d.receiptCount === 1 ? '' : 's' }}</span>
+            </div>
+          </div>
+          <div class="np-card-side">
+            <div class="np-total">{{ d.totalContribution | currency:'INR':'symbol':'1.0-0' }}</div>
+            <mat-icon class="chevron" [class.open]="expanded.has(d.donorId)">expand_more</mat-icon>
+          </div>
+        </button>
+
+        <a *ngIf="d.mobileNumber" class="np-call" [href]="'tel:' + d.mobileNumber">
+          <mat-icon>call</mat-icon>{{ d.mobileNumber }}
+        </a>
+
+        <div class="np-detail" *ngIf="expanded.has(d.donorId)">
+          <div *ngIf="!d.receipts.length" class="detail-empty">No receipts recorded for this donor.</div>
+          <div class="np-event" *ngFor="let r of d.receipts">
+            <div class="np-event-year">{{ r.eventYear }}</div>
+            <div class="np-event-main">
+              <div class="np-event-name">{{ r.eventGroupName || '(No event)' }}</div>
+              <div class="np-event-dates" *ngIf="r.eventStartDate">
+                {{ r.eventStartDate | date:'dd-MMM-yyyy' }}
+                <ng-container *ngIf="r.eventEndDate && r.eventEndDate !== r.eventStartDate"> – {{ r.eventEndDate | date:'dd-MMM-yyyy' }}</ng-container>
+              </div>
+            </div>
+            <div class="np-event-amt">{{ r.amount | currency:'INR':'symbol':'1.0-0' }}</div>
+          </div>
+          <div class="np-event-total">
+            <span>Total contribution so far</span>
+            <strong>{{ d.totalContribution | currency:'INR':'symbol':'1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table *ngIf="dataSource.data.length" mat-table [dataSource]="dataSource" multiTemplateDataRows matSort class="donor-table">
+
+      <ng-container matColumnDef="expand">
+        <th mat-header-cell *matHeaderCellDef class="col-expand"></th>
+        <td mat-cell *matCellDef="let d" class="col-expand">
+          <mat-icon class="chevron" [class.open]="expanded.has(d.donorId)">chevron_right</mat-icon>
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="donorName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Donor </th>
+        <td mat-cell *matCellDef="let d">
+          <div class="donor-name">{{ d.donorName }}</div>
+          <div class="donor-sub" *ngIf="d.email">{{ d.email }}</div>
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="fw-bold"> Total ({{ donorCount }} donors) </td>
+      </ng-container>
+
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> City </th>
+        <td mat-cell *matCellDef="let d"> {{ d.city || '-' }} </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="firstEventYear">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center"> First Event Year </th>
+        <td mat-cell *matCellDef="let d" class="text-center"> {{ d.firstEventYear ?? '-' }} </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastEventYear">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center"> Last Event Year </th>
+        <td mat-cell *matCellDef="let d" class="text-center">
+          <strong *ngIf="d.lastEventYear">{{ d.lastEventYear }}</strong>
+          <span *ngIf="!d.lastEventYear" class="badge-never">Never paid</span>
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastEventNames">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Last Event </th>
+        <td mat-cell *matCellDef="let d" class="last-event"> {{ d.lastEventNames || '-' }} </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="yearsSinceLastPaid">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center"> Years Since </th>
+        <td mat-cell *matCellDef="let d" class="text-center"> {{ d.yearsSinceLastPaid ?? '-' }} </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="receiptCount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center"> Receipts </th>
+        <td mat-cell *matCellDef="let d" class="text-center"> {{ d.receiptCount }} </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalContribution">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-right"> Total Contribution </th>
+        <td mat-cell *matCellDef="let d" class="text-right fw-bold"> {{ d.totalContribution | currency:'INR':'symbol':'1.2-2' }} </td>
+        <td mat-footer-cell *matFooterCellDef class="text-right fw-bold"> {{ grandTotal | currency:'INR':'symbol':'1.2-2' }} </td>
+      </ng-container>
+
+      <!-- Expanded detail: every receipt the donor has paid so far -->
+      <ng-container matColumnDef="detail">
+        <td mat-cell *matCellDef="let d" [attr.colspan]="displayedColumns.length" class="detail-cell">
+          <div class="detail-wrap" *ngIf="expanded.has(d.donorId)">
+            <div *ngIf="!d.receipts.length" class="detail-empty">No receipts recorded for this donor.</div>
+
+            <table *ngIf="d.receipts.length" class="detail-table">
+              <thead>
+                <tr>
+                  <th>Event Year</th>
+                  <th>Event Group</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let r of d.receipts">
+                  <td><strong>{{ r.eventYear }}</strong></td>
+                  <td>{{ r.eventGroupName || '-' }}</td>
+                  <td>{{ r.eventStartDate ? (r.eventStartDate | date:'dd-MMM-yyyy') : '-' }}</td>
+                  <td>{{ r.eventEndDate ? (r.eventEndDate | date:'dd-MMM-yyyy') : '-' }}</td>
+                  <td class="text-right">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4">Total contribution so far ({{ d.receiptCount }} receipt{{ d.receiptCount === 1 ? '' : 's' }})</td>
+                  <td class="text-right">{{ d.totalContribution | currency:'INR':'symbol':'1.2-2' }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let d; columns: displayedColumns;"
+          class="donor-row" [class.is-open]="expanded.has(d.donorId)" (click)="toggle(d)"></tr>
+      <tr mat-row *matRowDef="let d; columns: ['detail']" class="detail-row" [class.collapsed]="!expanded.has(d.donorId)"></tr>
+      <tr mat-footer-row *matFooterRowDef="displayedColumns" class="total-row-footer"></tr>
+    </table>
+
+    <div *ngIf="dataSource.data.length && !donorCount" class="empty-state">
+      <p>No donors match your search.</p>
+    </div>
+  </mat-card>
+</div>

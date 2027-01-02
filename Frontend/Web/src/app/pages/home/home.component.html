@@ -1,0 +1,145 @@
+<section class="hero" aria-roledescription="carousel" aria-label="Highlights"
+         (mouseenter)="pause(true)" (mouseleave)="pause(false)" (focusin)="pause(true)" (focusout)="pause(false)"
+         (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+  <div class="slides">
+    <div class="slide cover" [class.on]="slide() === 0" [attr.inert]="slide() === 0 ? null : ''"
+         role="group" aria-roledescription="slide" [attr.aria-label]="'1 of ' + slideCount">
+  <div class="dots" aria-hidden="true">
+    <span class="d1"></span><span class="d2"></span><span class="d3"></span><span class="d4"></span><span class="d5"></span><span class="d6"></span>
+  </div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="kicker">Our cultural programmes</span>
+      <h1>Niranthar<br>Udyavar<sup class="reg">®</sup></h1>
+      @if (stats().firstYear && lastYear()) {
+        <p class="years">{{ stats().firstYear }} — {{ lastYear() }}</p>
+      }
+      <div class="pills">
+        @for (a of arts; track a.label) {
+          @if (a.q) {
+            <a class="pill" [style.background]="a.color" routerLink="/events" [queryParams]="a.q">{{ a.label }}</a>
+          } @else {
+            <span class="pill" [style.background]="a.color">{{ a.label }}</span>
+          }
+        }
+      </div>
+      @if (state() === 'ready') {
+        <div class="stats">
+          <div><strong style="color: var(--red)">{{ stats().shows }}</strong><span>Programmes</span></div>
+          <div><strong style="color: var(--blue)">{{ seasons().length }}</strong><span>Seasons</span></div>
+          <div><strong style="color: var(--teal)">{{ stats().languages.length }}</strong><span>Languages</span></div>
+          <a class="brochure-btn" href="brochure" target="_blank" rel="noopener">
+            <strong>Brochure</strong><span>PDF ↗</span>
+          </a>
+        </div>
+      }
+    </div>
+    <div class="logo-disc">
+      <img src="assets/images/niranthar-logo.png" alt="Niranthar Udyavar logo" width="300" height="320">
+    </div>
+  </div>
+    </div>
+
+    @for (x of extra; track x.kind + x.f.year; let i = $index) {
+      @if (x.kind === 'kn' && x.f.kn) {
+        <div class="slide kn" [class.on]="slide() === i + 1" [attr.inert]="slide() === i + 1 ? null : ''"
+             role="group" aria-roledescription="slide" [attr.aria-label]="(i + 2) + ' of ' + slideCount">
+          <app-kn-fest-slide [kn]="x.f.kn" [year]="x.f.year" [days]="x.f.days" />
+        </div>
+      } @else {
+      <div class="slide fest" [class.on]="slide() === i + 1" [attr.inert]="slide() === i + 1 ? null : ''"
+           role="group" aria-roledescription="slide" [attr.aria-label]="(i + 2) + ' of ' + slideCount">
+        <div class="dots" aria-hidden="true">
+          <span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span><span class="f5"></span><span class="f6"></span>
+        </div>
+        <div class="container fest-inner">
+          <div>
+            <div class="fest-tags"><span class="kicker fest-kicker">{{ x.f.kicker }}</span>@if (x.f.edition) { <span class="kicker fest-edition">{{ x.f.edition }}</span> }</div>
+            <h2 class="fest-title">{{ x.f.title }} <span>{{ x.f.year }}</span></h2>
+            <div class="fest-when">
+              <span class="fest-date">{{ x.f.dateText }}</span>
+              <span class="fest-status">{{ x.f.status }}</span>
+            </div>
+            <p class="fest-note">{{ x.f.note }}</p>
+          </div>
+          <div class="fest-badge" aria-hidden="true">
+            @if (x.f.edition) { <span class="fb-ed">{{ x.f.edition.split(" · ")[0] }}</span> }
+            <span class="fb-year">{{ x.f.year }}</span>
+            <span class="fb-label">Theatre<br>Festival</span>
+          </div>
+        </div>
+      </div>
+      }
+    }
+  </div>
+
+  @if (slideCount > 1) {
+    <button type="button" class="nav nav-prev" (click)="prev()" aria-label="Previous slide">‹</button>
+    <button type="button" class="nav nav-next" (click)="next()" aria-label="Next slide">›</button>
+    <div class="bullets">
+      @for (i of slideIndexes; track i) {
+        <button type="button" [class.on]="slide() === i" (click)="go(i)" [attr.aria-label]="'Show slide ' + (i + 1)" [attr.aria-current]="slide() === i"></button>
+      }
+    </div>
+  }
+</section>
+<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Latest programmes</span>
+        <h2 class="section-title">On stage recently</h2>
+      </div>
+      <a routerLink="/events" class="link-arrow">All programmes →</a>
+    </div>
+    @switch (state()) {
+      @case ('loading') { <div class="state">Loading programmes…</div> }
+      @case ('error') { <div class="state">Programmes could not be loaded right now. Please try again later.</div> }
+      @default {
+        <div class="grid-3">
+          @for (r of latest(); track r.program.eventGroupId) { <app-program-card [program]="r.program" [color]="r.color" /> }
+        </div>
+      }
+    }
+  </div>
+</section>
+
+@if (state() === 'ready') {
+  <section class="section what">
+    <div class="container what-grid">
+      <div class="langs">
+        <h2>On stage in {{ languages().length }} languages</h2>
+        <div class="pills">
+          @for (l of languages(); track l.name; let i = $index) {
+            <a class="pill" [style.background]="color(i)" routerLink="/events" [queryParams]="{ language: l.name }">{{ l.name }} {{ l.count }}</a>
+          }
+        </div>
+      </div>
+      <div class="cats">
+        @for (c of stats().categories; track c.name; let i = $index) {
+          <a class="cat" [style.--c]="color(i)" routerLink="/events" [queryParams]="{ category: c.name }">
+            <strong>{{ c.count }}</strong>
+            <h3>{{ categoryLabel[c.name] || c.name }}</h3>
+            <p>{{ categoryText[c.name] || 'Programmes in this category.' }}</p>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="next">
+  <div class="dots small" aria-hidden="true"><span class="d1"></span><span class="d3"></span><span class="d5"></span></div>
+  <div class="container next-inner">
+    <h2>Be part of the next season</h2>
+    <div class="next-side">
+      <div class="pills dark">
+        @for (a of arts; track a.label) { <span class="pill">{{ a.label }}</span> }
+      </div>
+      <a routerLink="/events" class="btn btn-red">See our programmes</a>
+      <a href="brochure" target="_blank" rel="noopener" class="btn btn-dark">Brochure ↗</a>
+    </div>
+  </div>
+</section>
