@@ -54,8 +54,14 @@ export class DonorNotPaidComponent {
   yearOptions: number[] = this.buildYears(this.baseYear - 8, this.baseYear);
   lastPaidYearSel: number = this.baseYear - 1;
   includeNeverPaid = false;
+  parishOnly = false;
+  minTotalPaid: number | null = null;
+  minReceipts: number | null = null;
 
   // Filters used for the report currently on screen (shown in the header and exports)
+  appliedParishOnly = false;
+  appliedMinTotalPaid: number | null = null;
+  appliedMinReceipts: number | null = null;
   appliedLastPaidYear = this.baseYear - 1;
   appliedIncludeNeverPaid = false;
 
@@ -125,6 +131,23 @@ export class DonorNotPaidComponent {
       : `Last paid in ${this.lastPaidYear}: last contributed to a ${this.lastPaidYear} event, nothing for events from ${this.lastPaidYear + 1} onwards`;
   }
 
+  /** Extra filters on screen, e.g. "parish members only · total paid more than ₹10,000" */
+  get extraFiltersText(): string {
+    const parts: string[] = [];
+    if (this.appliedParishOnly) parts.push('parish members only');
+    if (this.appliedMinTotalPaid != null) parts.push(`total paid more than ₹${this.appliedMinTotalPaid.toLocaleString('en-IN')}`);
+    if (this.appliedMinReceipts != null) parts.push(`more than ${this.appliedMinReceipts} receipt${this.appliedMinReceipts === 1 ? '' : 's'}`);
+    return parts.join(' · ');
+  }
+
+  /** Empty box = no filter; otherwise a number of 0 or more (whole number for receipts). */
+  private numberOrNull(v: unknown, whole: boolean): number | null | undefined {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    if (!isFinite(n) || n < 0 || (whole && !Number.isInteger(n))) return undefined;
+    return n;
+  }
+
   private get fileTag(): string {
     return this.isAll ? 'All' : String(this.lastPaidYear);
   }
@@ -147,13 +170,27 @@ export class DonorNotPaidComponent {
       this.snackBar.open('Select the year last paid in', 'Close', { duration: 3000 });
       return;
     }
+    const minTotalPaid = this.numberOrNull(this.minTotalPaid, false);
+    const minReceipts = this.numberOrNull(this.minReceipts, true);
+    if (minTotalPaid === undefined) {
+      this.snackBar.open('Enter a valid amount (0 or more)', 'Close', { duration: 3000 });
+      return;
+    }
+    if (minReceipts === undefined) {
+      this.snackBar.open('Enter a whole number of receipts (0 or more)', 'Close', { duration: 3000 });
+      return;
+    }
+    const parishOnly = this.parishOnly;
     this.isLoading = true;
     this.expanded.clear();
 
-    this.reportService.getDonorNotPaid(this.lastPaidYearSel, this.formatDate(new Date()), this.includeNeverPaid).subscribe({
+    this.reportService.getDonorNotPaid(this.lastPaidYearSel, this.formatDate(new Date()), this.includeNeverPaid, { parishOnly, minTotalPaid, minReceipts }).subscribe({
       next: data => {
         this.dataSource.data = data || [];
         this.appliedLastPaidYear = this.lastPaidYearSel;
+        this.appliedParishOnly = parishOnly;
+        this.appliedMinTotalPaid = minTotalPaid;
+        this.appliedMinReceipts = minReceipts;
         this.appliedIncludeNeverPaid = this.includeNeverPaid;
         this.hasRun = true;
         this.isLoading = false;
@@ -168,6 +205,9 @@ export class DonorNotPaidComponent {
   clearFilters(): void {
     this.lastPaidYearSel = this.baseYear - 1;
     this.includeNeverPaid = false;
+    this.parishOnly = false;
+    this.minTotalPaid = null;
+    this.minReceipts = null;
     this.dataSource.data = [];
     this.dataSource.filter = '';
     this.expanded.clear();
@@ -203,6 +243,7 @@ export class DonorNotPaidComponent {
 
   private get criteriaText(): string {
     let text = `${this.criteriaLabel} (year from event group start date)`;
+    if (this.extraFiltersText) text += `; ${this.extraFiltersText}`;
     if (this.appliedIncludeNeverPaid) text += ', including donors who never paid';
     return text;
   }

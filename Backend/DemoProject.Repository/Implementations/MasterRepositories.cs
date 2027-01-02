@@ -132,14 +132,6 @@ namespace DemoProject.Repository.Implementations
             return await connection.QueryAsync<Donor>("NU_sp_Donor_GetAll", commandType: CommandType.StoredProcedure);
         }
 
-        public async Task<IEnumerable<DonorSearchResult>> SearchAsync(bool neverPaid, bool parishOnly, decimal? minTotalPaid, int? minReceipts)
-        {
-            using var connection = _connectionFactory.CreateConnection();
-            return await connection.QueryAsync<DonorSearchResult>("NU_sp_Donor_Search",
-                new { NeverPaid = neverPaid, ParishOnly = parishOnly, MinTotalPaid = minTotalPaid, MinReceipts = minReceipts },
-                commandType: CommandType.StoredProcedure);
-        }
-
         public async Task<bool> ExistsByNameAsync(string donorName, int? excludeId = null)
         {
             using var connection = _connectionFactory.CreateConnection();

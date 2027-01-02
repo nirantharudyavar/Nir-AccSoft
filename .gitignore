@@ -25,3 +25,8 @@ yarn-error.log
 .DS_Store
 __pycache__/
 .vscode/
+
+# Tool output / temp folders
+.playwright-mcp/
+Docs/*_tmp/
+Docs/*_tmp.zip

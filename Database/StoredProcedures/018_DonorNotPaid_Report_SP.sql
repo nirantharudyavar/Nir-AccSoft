@@ -18,6 +18,9 @@
 -- @AllYears = 1 ("All years" in the dropdown): every donor who has contributed, whatever
 -- their last year (no one is left out); donors who never paid still need @IncludeNeverPaid.
 --
+-- Extra filters (all must match): @ParishOnly, @MinTotalPaid (total MORE than), @MinReceipts
+-- (receipt count MORE than). Donors who never paid count as 0 receipts and 0 paid.
+--
 -- Result set 1: one row per donor (summary)
 -- Result set 2: all receipts of those donors (details, shown when a row is expanded)
 
@@ -26,7 +29,10 @@ CREATE OR ALTER PROCEDURE [dbo].[NU_sp_Report_DonorNotPaid]
     @AsOfDate         DATE = NULL,
     @IncludeNeverPaid BIT  = 0,
     @LastPaidYear     INT  = NULL,  -- when given, used directly instead of @Years
-    @AllYears         BIT  = 0      -- 1 = every donor who has contributed, any year
+    @AllYears         BIT  = 0,     -- 1 = every donor who has contributed, any year
+    @ParishOnly       BIT  = 0,     -- 1 = only Udyavar parish members
+    @MinTotalPaid     DECIMAL(18,2) = NULL,  -- only donors whose total paid is MORE than this
+    @MinReceipts      INT  = NULL   -- only donors with MORE than this many receipts
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -127,7 +133,10 @@ BEGIN
             (ISNULL(@AllYears, 0) = 0 AND t.LastEventYear = @LastPaidYear)
          OR (@AllYears = 1 AND t.LastEventYear IS NOT NULL)
          OR (t.LastEventYear IS NULL AND @IncludeNeverPaid = 1)
-      );
+      )
+      AND (ISNULL(@ParishOnly, 0) = 0 OR d.IsUdyavarParish = 1)
+      AND (@MinTotalPaid IS NULL      OR ISNULL(t.TotalContribution, 0) > @MinTotalPaid)
+      AND (@MinReceipts IS NULL       OR ISNULL(t.ReceiptCount, 0) > @MinReceipts);
 
     -- 1. Summary
     SELECT *

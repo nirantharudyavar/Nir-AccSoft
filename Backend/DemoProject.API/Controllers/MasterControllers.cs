@@ -45,21 +45,6 @@ namespace DemoProject.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll() => Ok(await _service.GetAllAsync());
 
-        // Donor master list with filters; all filter logic is in NU_sp_Donor_Search
-        [HttpGet("search")]
-        public async Task<IActionResult> Search(
-            [FromQuery] bool neverPaid = false,
-            [FromQuery] bool parishOnly = false,
-            [FromQuery] decimal? minTotalPaid = null,
-            [FromQuery] int? minReceipts = null)
-        {
-            if (minTotalPaid < 0 || minReceipts < 0)
-            {
-                return BadRequest(new { message = "Amount and receipt count cannot be negative." });
-            }
-            return Ok(await _service.SearchAsync(neverPaid, parishOnly, minTotalPaid, minReceipts));
-        }
-
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateDonorDto dto)
         {

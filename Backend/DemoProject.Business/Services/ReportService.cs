@@ -46,7 +46,7 @@ namespace DemoProject.Business.Services
         public async Task<IEnumerable<VoucherReportModel>> GetVoucherReportAsync(int? eventGroupKey, string? financialYear, int? vendorKey, string? voucherNo) =>
             await _repository.GetVoucherReportAsync(eventGroupKey, financialYear, vendorKey, voucherNo);
 
-        public async Task<IEnumerable<DonorNotPaidModel>> GetDonorNotPaidAsync(int? years, int? lastPaidYear, DateTime? asOfDate, bool includeNeverPaid, bool allYears = false) =>
-            await _repository.GetDonorNotPaidAsync(years, lastPaidYear, asOfDate, includeNeverPaid, allYears);
+        public async Task<IEnumerable<DonorNotPaidModel>> GetDonorNotPaidAsync(int? years, int? lastPaidYear, DateTime? asOfDate, bool includeNeverPaid, bool allYears = false, bool parishOnly = false, decimal? minTotalPaid = null, int? minReceipts = null) =>
+            await _repository.GetDonorNotPaidAsync(years, lastPaidYear, asOfDate, includeNeverPaid, allYears, parishOnly, minTotalPaid, minReceipts);
     }
 }

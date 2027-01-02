@@ -25,6 +25,22 @@
           Include donors who never paid
         </mat-checkbox>
 
+        <mat-checkbox [(ngModel)]="parishOnly" class="never-paid">
+          Is Parish Member
+        </mat-checkbox>
+
+        <mat-form-field appearance="outline" class="num-field">
+          <mat-label>Total paid more than (₹)</mat-label>
+          <input matInput type="number" min="0" step="any" inputmode="decimal" placeholder="Any"
+                 [(ngModel)]="minTotalPaid" (keyup.enter)="viewReport()">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="num-field">
+          <mat-label>Receipts more than</mat-label>
+          <input matInput type="number" min="0" step="1" inputmode="numeric" placeholder="Any"
+                 [(ngModel)]="minReceipts" (keyup.enter)="viewReport()">
+        </mat-form-field>
+
         <div class="actions">
           <button mat-raised-button color="primary" (click)="viewReport()">View Report</button>
           <button mat-button (click)="clearFilters()">Clear</button>
@@ -47,6 +63,7 @@
           last contributed to a <strong>{{ lastPaidYear }}</strong> event, nothing for events from {{ lastPaidYear + 1 }} onwards</ng-container>
         <ng-container *ngIf="isAll">
           <strong>All years</strong>: every donor who has contributed, with the year of their last contribution</ng-container><span *ngIf="appliedIncludeNeverPaid">, including donors who never paid</span>
+        <br *ngIf="extraFiltersText"><span *ngIf="extraFiltersText" class="extra-filters">Filters: {{ extraFiltersText }}</span>
         <br><span class="basis-note">Year is taken from the event group's start date, not the receipt date.</span>
       </p>
     </div>

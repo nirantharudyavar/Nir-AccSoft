@@ -19,7 +19,6 @@ namespace DemoProject.Repository.Interfaces
         Task UpdateAsync(Donor entity, int modifiedBy);
         Task DeleteAsync(int id, int modifiedBy);
         Task<IEnumerable<Donor>> GetAllAsync();
-        Task<IEnumerable<DonorSearchResult>> SearchAsync(bool neverPaid, bool parishOnly, decimal? minTotalPaid, int? minReceipts);
         Task<bool> ExistsByNameAsync(string donorName, int? excludeId = null);
     }
 

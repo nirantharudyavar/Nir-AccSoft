@@ -85,9 +85,6 @@ namespace DemoProject.Business.Services
 
         public async Task DeleteAsync(int id, int modifiedBy) => await _repository.DeleteAsync(id, modifiedBy);
 
-        public async Task<IEnumerable<DonorSearchResult>> SearchAsync(bool neverPaid, bool parishOnly, decimal? minTotalPaid, int? minReceipts) =>
-            await _repository.SearchAsync(neverPaid, parishOnly, minTotalPaid, minReceipts);
-
         public async Task<IEnumerable<DonorDto>> GetAllAsync()
         {
             var entities = await _repository.GetAllAsync();

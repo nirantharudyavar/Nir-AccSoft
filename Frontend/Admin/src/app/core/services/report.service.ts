@@ -90,9 +90,14 @@ export class ReportService {
     }
 
     /** lastPaidYear 0 = all years (every donor who has contributed) */
-    getDonorNotPaid(lastPaidYear: number, asOfDate: string, includeNeverPaid: boolean): Observable<DonorNotPaidModel[]> {
-      const params = new HttpParams()
+    getDonorNotPaid(lastPaidYear: number, asOfDate: string, includeNeverPaid: boolean,
+                    extra: { parishOnly?: boolean; minTotalPaid?: number | null; minReceipts?: number | null } = {}): Observable<DonorNotPaidModel[]> {
+      let params = new HttpParams()
         .set(lastPaidYear === 0 ? 'allYears' : 'lastPaidYear', lastPaidYear === 0 ? 'true' : lastPaidYear.toString())
+        .set('parishOnly', String(!!extra.parishOnly));
+      if (extra.minTotalPaid != null) params = params.set('minTotalPaid', String(extra.minTotalPaid));
+      if (extra.minReceipts != null) params = params.set('minReceipts', String(extra.minReceipts));
+      params = params
         .set('asOfDate', asOfDate)
         .set('includeNeverPaid', includeNeverPaid.toString());
       return this.http.get<DonorNotPaidModel[]>(`${this.apiUrl}/donor-not-paid`, { params });

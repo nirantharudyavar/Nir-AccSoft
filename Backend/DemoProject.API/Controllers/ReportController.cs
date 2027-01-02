@@ -80,14 +80,20 @@ namespace DemoProject.API.Controllers
         }
 
         [HttpGet("donor-not-paid")]
-        public async Task<IActionResult> GetDonorNotPaid([FromQuery] int? lastPaidYear = null, [FromQuery] int? years = null, [FromQuery] DateTime? asOfDate = null, [FromQuery] bool includeNeverPaid = false, [FromQuery] bool allYears = false)
+        public async Task<IActionResult> GetDonorNotPaid([FromQuery] int? lastPaidYear = null, [FromQuery] int? years = null, [FromQuery] DateTime? asOfDate = null, [FromQuery] bool includeNeverPaid = false, [FromQuery] bool allYears = false,
+            [FromQuery] bool parishOnly = false, [FromQuery] decimal? minTotalPaid = null, [FromQuery] int? minReceipts = null)
         {
+            // parishOnly / minTotalPaid / minReceipts: extra filters, applied in NU_sp_Report_DonorNotPaid
+            if (minTotalPaid < 0 || minReceipts < 0)
+            {
+                return BadRequest(new { message = "Amount and receipt count cannot be negative." });
+            }
             // allYears: every donor who has contributed, any year.
             // lastPaidYear: donors whose last contribution was for an event in that year.
             // years (older option): counted back from the latest event year that has started.
             if (allYears)
             {
-                return Ok(await _service.GetDonorNotPaidAsync(null, null, asOfDate, includeNeverPaid, true));
+                return Ok(await _service.GetDonorNotPaidAsync(null, null, asOfDate, includeNeverPaid, true, parishOnly, minTotalPaid, minReceipts));
             }
             if (lastPaidYear.HasValue)
             {
@@ -104,7 +110,7 @@ namespace DemoProject.API.Controllers
                     return BadRequest(new { message = "Years must be between 1 and 100." });
                 }
             }
-            return Ok(await _service.GetDonorNotPaidAsync(years, lastPaidYear, asOfDate, includeNeverPaid));
+            return Ok(await _service.GetDonorNotPaidAsync(years, lastPaidYear, asOfDate, includeNeverPaid, false, parishOnly, minTotalPaid, minReceipts));
         }
     }
 }

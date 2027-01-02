@@ -14,8 +14,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import * as XLSX from 'xlsx';
-import { DonorService, Donor, DonorSearchResult, DonorFilters } from '../../../core/services/donor.service';
-import { FormsModule } from '@angular/forms';
+import { DonorService, Donor } from '../../../core/services/donor.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { DonorDialogComponent, DonorDialogData } from './donor-dialog/donor-dialog.component';
@@ -36,8 +35,7 @@ import { DonorDialogComponent, DonorDialogData } from './donor-dialog/donor-dial
     MatFormFieldModule,
     MatInputModule,
     MatMenuModule,
-    MatCheckboxModule,
-    FormsModule
+    MatCheckboxModule
   ],
   templateUrl: './donors.component.html',
   styleUrl: './donors.component.css'
@@ -45,18 +43,9 @@ import { DonorDialogComponent, DonorDialogData } from './donor-dialog/donor-dial
 export class DonorsComponent implements OnInit {
   private confirmDialog = inject(ConfirmDialogService);
 
-  displayedColumns: string[] = ['donorName', 'mobileNumber', 'dPlace', 'dCity', 'dState', 'isUdyavarParish', 'receiptCount', 'totalPaid', 'isActive', 'actions'];
-  dataSource: MatTableDataSource<DonorSearchResult> = new MatTableDataSource<DonorSearchResult>();
+  displayedColumns: string[] = ['donorName', 'mobileNumber', 'dPlace', 'dCity', 'dState', 'isUdyavarParish', 'isActive', 'actions'];
+  dataSource: MatTableDataSource<Donor> = new MatTableDataSource<Donor>();
   private searchText = '';
-
-  // Filters (applied in NU_sp_Donor_Search)
-  filters: DonorFilters = { neverPaid: false, parishOnly: false, minTotalPaid: null, minReceipts: null };
-  applied: DonorFilters = { ...this.filters };
-
-  get filtersActive(): boolean {
-    const f = this.applied;
-    return f.neverPaid || f.parishOnly || f.minTotalPaid != null || f.minReceipts != null;
-  }
   canAdd = false;
   canEdit = false;
   canDelete = false;
@@ -66,7 +55,7 @@ export class DonorsComponent implements OnInit {
 
   // ---------- Excel export: columns the user can pick ----------
   private static readonly EXPORT_KEY = 'donors.exportColumns';
-  readonly exportColumns: { key: string; label: string; value: (d: DonorSearchResult) => string | number }[] = [
+  readonly exportColumns: { key: string; label: string; value: (d: Donor) => string | number }[] = [
     { key: 'donorName', label: 'Donor Name', value: d => d.donorName || '' },
     { key: 'mobileNumber', label: 'Mobile', value: d => d.mobileNumber || '' },
     { key: 'email', label: 'Email', value: d => d.email || '' },
@@ -78,9 +67,6 @@ export class DonorsComponent implements OnInit {
     { key: 'dState', label: 'State', value: d => d.dState || '' },
     { key: 'panNumber', label: 'PAN', value: d => d.panNumber || '' },
     { key: 'isUdyavarParish', label: 'Parish Member', value: d => d.isUdyavarParish ? 'Yes' : 'No' },
-    { key: 'receiptCount', label: 'Receipts', value: d => d.receiptCount ?? 0 },
-    { key: 'totalPaid', label: 'Total Paid', value: d => d.totalPaid ?? 0 },
-    { key: 'lastReceiptDate', label: 'Last Receipt Date', value: d => d.lastReceiptDate ? new Date(d.lastReceiptDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-') : '' },
     { key: 'isActive', label: 'Status', value: d => d.isActive ? 'Active' : 'Inactive' },
     { key: 'remarks', label: 'Remarks', value: d => d.remarks || '' }
   ];
@@ -168,14 +154,13 @@ export class DonorsComponent implements OnInit {
 
   loadDonors(): void {
     this.isLoading = true;
-    const f = { ...this.applied };
-    this.donorService.searchDonors(f).subscribe({
+    this.donorService.getDonors().subscribe({
       next: (data) => {
         this.dataSource = new MatTableDataSource(data);
         this.dataSource.paginator = this.paginator;
         
         // Custom filter for searching across multiple fields
-        this.dataSource.filterPredicate = (data: DonorSearchResult, filter: string) => {
+        this.dataSource.filterPredicate = (data: Donor, filter: string) => {
           const searchStr = (
             (data.donorName || '') + 
             (data.dPlace || '') + 
@@ -206,35 +191,6 @@ export class DonorsComponent implements OnInit {
     const filterValue = (event.target as HTMLInputElement).value;
     this.searchText = filterValue.trim().toLowerCase();
     this.dataSource.filter = this.searchText;
-  }
-
-  /** Empty box = no filter; otherwise a whole number of 0 or more. */
-  private numberOrNull(v: unknown, whole: boolean): number | null | undefined {
-    if (v === null || v === undefined || v === '') return null;
-    const n = Number(v);
-    if (!isFinite(n) || n < 0 || (whole && !Number.isInteger(n))) return undefined;
-    return n;
-  }
-
-  applyFilters(): void {
-    const minTotalPaid = this.numberOrNull(this.filters.minTotalPaid, false);
-    const minReceipts = this.numberOrNull(this.filters.minReceipts, true);
-    if (minTotalPaid === undefined) {
-      this.snackBar.open('Enter a valid amount (0 or more)', 'Close', { duration: 3000 });
-      return;
-    }
-    if (minReceipts === undefined) {
-      this.snackBar.open('Enter a whole number of receipts (0 or more)', 'Close', { duration: 3000 });
-      return;
-    }
-    this.applied = { neverPaid: this.filters.neverPaid, parishOnly: this.filters.parishOnly, minTotalPaid, minReceipts };
-    if (this.paginator) this.paginator.firstPage();
-    this.loadDonors();
-  }
-
-  clearFilters(): void {
-    this.filters = { neverPaid: false, parishOnly: false, minTotalPaid: null, minReceipts: null };
-    this.applyFilters();
   }
 
   openAddDialog(): void {

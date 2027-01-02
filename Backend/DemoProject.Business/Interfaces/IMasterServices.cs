@@ -1,4 +1,3 @@
-using DemoProject.Data.Entities;
 using DemoProject.Business.DTOs;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -19,7 +18,6 @@ namespace DemoProject.Business.Interfaces
         Task UpdateAsync(DonorDto dto);
         Task DeleteAsync(int id, int modifiedBy);
         Task<IEnumerable<DonorDto>> GetAllAsync();
-        Task<IEnumerable<DonorSearchResult>> SearchAsync(bool neverPaid, bool parishOnly, decimal? minTotalPaid, int? minReceipts);
     }
 
     public interface IVendorService
